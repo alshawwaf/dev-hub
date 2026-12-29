@@ -48,7 +48,7 @@ Every app is reachable at `<subdomain>.<domain>` behind the same Traefik + Cloud
 
 ## Screenshots
 
-_Placeholder — add desktop / window / folder screenshots here._
+![The Dev Hub desktop with the AI Guardrails Playground open in a window](docs/screenshots/desktop.png)
 
 ## Quick start
 
