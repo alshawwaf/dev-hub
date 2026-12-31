@@ -26,6 +26,7 @@ from starlette.concurrency import run_in_threadpool
 from db import models
 from db.database import SessionLocal
 import schemas
+import sso
 from .auth import SECRET_KEY, ALGORITHM, _utcnow, _as_aware
 from . import apps as apps_router
 from . import infra
@@ -219,7 +220,7 @@ def _authenticate(db, request: Request):
         if row.expires_at is not None and _as_aware(row.expires_at) <= now:
             return None
         user = db.query(models.User).filter(models.User.id == row.owner_id).first()
-        if user is None:
+        if not sso.is_active(user):
             return None
         if row.last_used_at is None or (now - _as_aware(row.last_used_at)).total_seconds() > 60:
             try:
@@ -236,7 +237,7 @@ def _authenticate(db, request: Request):
     if not email:
         return None
     user = db.query(models.User).filter(models.User.email == email).first()
-    if user is None:
+    if not sso.is_active(user):
         return None
     return user, "jwt", []
 

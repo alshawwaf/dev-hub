@@ -109,7 +109,7 @@ docker exec dev_hub_backend python seed.py
 
 In production Dev Hub runs as `hub.<domain>` inside the [ubuntu-dokploy-ai](https://github.com/alshawwaf/ubuntu-dokploy-ai) stack (bare-metal Ubuntu + Docker + Dokploy + Traefik, with a Cloudflare Tunnel or Let's Encrypt).
 
-Dokploy builds `./backend` and `./frontend` from source using `docker-compose.dokploy.yml` and injects a rendered `.env`. There is no bundled reverse proxy or host port publishing there — Dokploy wires Traefik to the frontend service, and the frontend's nginx (`frontend/nginx.conf`) reverse-proxies `/api` and `/embed` to the backend so the app is served same-origin. The installer-supplied `.env` keys are `DOMAIN`, `DEV_HUB_DB_PASSWORD`, `DEV_HUB_SECRET_KEY`, `DEV_HUB_SUPERADMIN_PASSWORD`, `DEVHUB_MCP_TOKEN` (and optional `SUPERADMIN_EMAIL`).
+Dokploy builds `./backend` and `./frontend` from source using `docker-compose.dokploy.yml` and injects a rendered `.env`. There is no bundled reverse proxy or host port publishing there — Dokploy wires Traefik to the frontend service, and the frontend's nginx (`frontend/nginx.conf`) reverse-proxies `/api` and `/embed` to the backend so the app is served same-origin. The installer-supplied `.env` keys are `DOMAIN`, `DEV_HUB_DB_PASSWORD`, `DEV_HUB_SECRET_KEY`, `DEV_HUB_SUPERADMIN_PASSWORD`, `DEVHUB_MCP_TOKEN` (and optional `SUPERADMIN_EMAIL`, `HUB_URL`).
 
 The in-app **Guide** (top-bar menu → Guide) walks through the full deployment.
 
@@ -121,12 +121,49 @@ Environment variables read by the backend:
 | --- | --- |
 | `DATABASE_URL` | SQLAlchemy connection string. Defaults to SQLite at `/app/data/dev_hub.db`; the compose files set Postgres. |
 | `SECRET_KEY` | Required; the backend does not start without it. The compose files fill it from `DEV_HUB_SECRET_KEY`. JWT signing key **and** the source of the AES-256-GCM key (its SHA-256) used to encrypt embed URLs and hub settings at rest. Pin it so sessions and encrypted values survive redeploys. |
-| `DOMAIN` | Base domain used to derive the default app URLs (`<subdomain>.<domain>`) when seeding. |
+| `DOMAIN` | Base domain used to derive the default app URLs (`<subdomain>.<domain>`) when seeding, and the parent domain of the sign-in cookie. |
+| `HUB_URL` | Optional. Public address of the hub, used to send visitors to its login page. Defaults to `https://hub.<DOMAIN>`. |
 | `SUPERADMIN_EMAIL` | Email of the first admin, created on seed (defaults to `admin@<DOMAIN>`). |
 | `SUPERADMIN_PASSWORD` | Required. Password for the seeded admin. The compose files fill it from `DEV_HUB_SUPERADMIN_PASSWORD`. |
 | `DEVHUB_MCP_TOKEN` | Optional. When set, seed provisions an active read+write API key whose secret is this token, so `/api/mcp` accepts `Bearer <token>` on a fresh deploy without minting a key by hand. Empty = no-op. |
 
 The Dokploy control-plane URL + API token are **not** environment variables — an admin sets them in-app (encrypted at rest as `HubSetting` rows), and the token is never returned by any endpoint.
+
+## One sign-in for the apps behind the hub
+
+Signing in to the hub also sets a session cookie for the parent domain (`.<DOMAIN>`; HttpOnly, Secure, SameSite=Lax, 8 hours, renewed while the hub is open). Traefik can check it before a request reaches another app: its `forwardAuth` middleware asks the hub, which answers
+
+- **200** with `X-Forwarded-User: <email>` when the session is valid and the user is active, or
+- **302** to the hub's login page, which returns the visitor to the address they asked for. Only `https` addresses on `<DOMAIN>` are accepted as a return address.
+
+To protect a route, add these labels to the service in the other compose project (`myapp` and port `8080` are placeholders):
+
+```yaml
+services:
+  myapp:
+    networks:
+      - dokploy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.myapp.rule=Host(`myapp.${DOMAIN}`)"
+      - "traefik.http.routers.myapp.entrypoints=websecure"
+      - "traefik.http.routers.myapp.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.myapp.middlewares=myapp-hub-auth"
+      - "traefik.http.services.myapp.loadbalancer.server.port=8080"
+      - "traefik.http.middlewares.myapp-hub-auth.forwardauth.address=http://dev_hub_frontend/api/auth/forward"
+      - "traefik.http.middlewares.myapp-hub-auth.forwardauth.authResponseHeaders=X-Forwarded-User"
+
+networks:
+  dokploy-network:
+    external: true
+```
+
+- The address goes through the hub's frontend container, whose nginx passes `/api/auth/forward` to the backend as `/auth/forward`. The backend itself is not on the shared network. `dev_hub_frontend` resolves once the hub's frontend is on `dokploy-network`, which Dokploy arranges when the hub has a domain there.
+- Attach the middleware to every router of the app. With a Cloudflare Tunnel the public traffic may arrive on the `web` entrypoint, so that router needs it too.
+- The app must be on a subdomain of `<DOMAIN>`, and reachable only through Traefik: `X-Forwarded-User` means nothing on a port that bypasses it.
+- Every app under `<DOMAIN>` receives the cookie, so host only apps you trust there. The hub's API does not accept it as a credential.
+- Clients that cannot sign in through a browser (webhooks, API clients) need a separate router without the middleware.
 
 ## MCP server & agents
 

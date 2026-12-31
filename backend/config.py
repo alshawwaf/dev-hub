@@ -21,3 +21,8 @@ def _required(name: str) -> str:
 SECRET_KEY = _required("SECRET_KEY")
 # Password for the first admin. Only used while that user does not exist yet.
 SUPERADMIN_PASSWORD = _required("SUPERADMIN_PASSWORD")
+
+# Parent domain of the hub and its apps; empty when unset.
+DOMAIN = (os.getenv("DOMAIN") or "").strip().strip(".").lower()
+# Public address of the hub. Empty = https://hub.<DOMAIN>.
+HUB_URL = (os.getenv("HUB_URL") or "").strip().rstrip("/")

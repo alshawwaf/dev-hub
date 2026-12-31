@@ -22,6 +22,8 @@ services:
       - DATABASE_URL=postgresql://admin:${DEV_HUB_DB_PASSWORD:?set DEV_HUB_DB_PASSWORD in .env (see .env.example)}@dev_hub_db:5432/dev_hub
       - SECRET_KEY=${DEV_HUB_SECRET_KEY:?set DEV_HUB_SECRET_KEY in .env (see .env.example)}
       - DOMAIN=${DOMAIN:-ai.alshawwaf.ca}
+      # Public address of the hub, for sign-in redirects. Empty = https://hub.<DOMAIN>.
+      - HUB_URL=${HUB_URL:-}
       - SUPERADMIN_EMAIL=${SUPERADMIN_EMAIL:-admin@ai.alshawwaf.ca}
       - SUPERADMIN_PASSWORD=${DEV_HUB_SUPERADMIN_PASSWORD:?set DEV_HUB_SUPERADMIN_PASSWORD in .env (see .env.example)}
       # Optional: seed a read+write API key equal to this token so /api/mcp

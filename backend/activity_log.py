@@ -23,8 +23,10 @@ QUEUE_MAX = 1000      # drop events beyond this rather than block requests
 
 SENSITIVE_SUBSTR = ("password", "token", "secret", "authorization", "cookie", "api_key", "apikey")
 # High-frequency / noisy paths are not worth logging and would add write load:
-# /notifications is polled on a timer, /activity is the feed polling itself.
-EXCLUDED_PREFIXES = ("/activity", "/health", "/embed", "/notifications")
+# /notifications is polled on a timer, /activity is the feed polling itself,
+# /auth/forward runs for every request to a protected app.
+EXCLUDED_PREFIXES = ("/activity", "/health", "/embed", "/notifications",
+                     "/auth/forward", "/auth/session")
 
 _queue: "queue.Queue" = queue.Queue(maxsize=QUEUE_MAX)
 _worker_thread = None

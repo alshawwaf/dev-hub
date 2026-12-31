@@ -15,7 +15,8 @@
 #
 # Required .env keys (installer-supplied): DOMAIN, DEV_HUB_DB_PASSWORD,
 # DEV_HUB_SECRET_KEY, DEV_HUB_SUPERADMIN_PASSWORD, DEVHUB_MCP_TOKEN.
-# Optional: SUPERADMIN_EMAIL (defaults to admin@${DOMAIN}).
+# Optional: SUPERADMIN_EMAIL (defaults to admin@${DOMAIN}), HUB_URL (defaults to
+# https://hub.${DOMAIN}).
 
 services:
   dev_hub_db:
@@ -40,6 +41,8 @@ services:
       - DATABASE_URL=postgresql://admin:${DEV_HUB_DB_PASSWORD:?set DEV_HUB_DB_PASSWORD in .env (see .env.example)}@dev_hub_db:5432/dev_hub
       - SECRET_KEY=${DEV_HUB_SECRET_KEY:?set DEV_HUB_SECRET_KEY in .env (see .env.example)}
       - DOMAIN=${DOMAIN}
+      # Public address of the hub, for sign-in redirects. Empty = https://hub.<DOMAIN>.
+      - HUB_URL=${HUB_URL:-}
       - SUPERADMIN_EMAIL=${SUPERADMIN_EMAIL:-admin@${DOMAIN}}
       - SUPERADMIN_PASSWORD=${DEV_HUB_SUPERADMIN_PASSWORD:?set DEV_HUB_SUPERADMIN_PASSWORD in .env (see .env.example)}
       # Seeds a read+write API key equal to this token so /api/mcp accepts

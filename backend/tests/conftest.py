@@ -28,3 +28,30 @@ import main  # noqa: E402  (creates the tables and seeds)
 def client():
     # https, so the client sends the Secure cookie back.
     return TestClient(main.app, base_url="https://hub.lab.example.com", follow_redirects=False)
+
+
+@pytest.fixture
+def user():
+    """An ordinary active user; the password is in `user.password`."""
+    from db import models
+    from db.database import SessionLocal
+    from routers.auth import get_password_hash
+    db = SessionLocal()
+    password = secrets.token_hex(12)
+    row = models.User(email=f"{secrets.token_hex(4)}@lab.example.com",
+                      hashed_password=get_password_hash(password))
+    db.add(row)
+    db.commit()
+    row.password = password
+    row.session = db
+    yield row
+    db.delete(row)
+    db.commit()
+    db.close()
+
+
+@pytest.fixture
+def inactive_user(user):
+    user.is_active = False
+    user.session.commit()
+    return user
