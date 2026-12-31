@@ -57,10 +57,31 @@ Prerequisites: Docker and Docker Compose.
 ```bash
 git clone https://github.com/alshawwaf/dev-hub.git
 cd dev-hub
+cp .env.example .env      # then fill it in, see below
 docker compose up -d --build
 ```
 
-This builds Postgres, the FastAPI backend, and the nginx-served frontend. The backend auto-applies migrations and seeds the app catalog + superadmin on startup.
+### Generate the secrets
+
+The compose files have no default passwords or keys and stop with a message that names the missing variable. Generate one value per variable and put each in `.env`:
+
+```bash
+openssl rand -hex 32   # DEV_HUB_SECRET_KEY
+openssl rand -hex 24   # DEV_HUB_DB_PASSWORD
+openssl rand -hex 16   # DEV_HUB_SUPERADMIN_PASSWORD
+```
+
+Use hex (or other URL-safe characters) for the database password, because it becomes part of `DATABASE_URL`.
+
+Changing the values on an install that already has data:
+
+- **`DEV_HUB_DB_PASSWORD`**: Postgres reads it only when the data volume is first created. On an existing volume, set the new password in the database first, then redeploy with the same value: `docker exec -it dev_hub_db psql -U admin -d dev_hub -c '\password admin'`.
+- **`DEV_HUB_SECRET_KEY`**: a new key signs everyone out, and the stored embed URLs and Dokploy settings can no longer be decrypted, so enter those again. API keys keep working.
+- **`DEV_HUB_SUPERADMIN_PASSWORD`**: used only to create the first admin. Change an existing password in the hub under Settings.
+
+### What starts
+
+`docker compose up` builds Postgres, the FastAPI backend, and the nginx-served frontend. The backend auto-applies migrations and seeds the app catalog + superadmin on startup.
 
 The frontend container listens on port 80 internally, but the compose file **publishes no host port by design** (in production Traefik routes to it). To browse it locally, publish a port on the `dev-hub-frontend` service:
 
@@ -74,7 +95,7 @@ then re-run `docker compose up -d` and open:
 - **App**: http://localhost:3001
 - **API docs**: http://localhost:3001/api/docs
 
-The default superadmin is `admin@ai.alshawwaf.ca` / `ChangeThisPassword123!` (override via env — see [Configuration](#configuration)).
+Sign in with `SUPERADMIN_EMAIL` and the `DEV_HUB_SUPERADMIN_PASSWORD` you set in `.env`.
 
 ### Re-seed the catalog
 
@@ -99,10 +120,10 @@ Environment variables read by the backend:
 | Variable | Description |
 | --- | --- |
 | `DATABASE_URL` | SQLAlchemy connection string. Defaults to SQLite at `/app/data/dev_hub.db`; the compose files set Postgres. |
-| `SECRET_KEY` | JWT signing key **and** the source of the AES-256-GCM key (its SHA-256) used to encrypt embed URLs and hub settings at rest. Pin it so sessions and encrypted values survive redeploys. |
+| `SECRET_KEY` | Required; the backend does not start without it. The compose files fill it from `DEV_HUB_SECRET_KEY`. JWT signing key **and** the source of the AES-256-GCM key (its SHA-256) used to encrypt embed URLs and hub settings at rest. Pin it so sessions and encrypted values survive redeploys. |
 | `DOMAIN` | Base domain used to derive the default app URLs (`<subdomain>.<domain>`) when seeding. |
 | `SUPERADMIN_EMAIL` | Email of the first admin, created on seed (defaults to `admin@<DOMAIN>`). |
-| `SUPERADMIN_PASSWORD` | Password for the seeded admin. |
+| `SUPERADMIN_PASSWORD` | Required. Password for the seeded admin. The compose files fill it from `DEV_HUB_SUPERADMIN_PASSWORD`. |
 | `DEVHUB_MCP_TOKEN` | Optional. When set, seed provisions an active read+write API key whose secret is this token, so `/api/mcp` accepts `Bearer <token>` on a fresh deploy without minting a key by hand. Empty = no-op. |
 
 The Dokploy control-plane URL + API token are **not** environment variables — an admin sets them in-app (encrypted at rest as `HubSetting` rows), and the token is never returned by any endpoint.
@@ -127,7 +148,8 @@ Authenticate with `Authorization: Bearer <devhub_ API key>` (or a JWT). A ready-
 ## Development
 
 - **Frontend**: `cd frontend && npm install && npm run dev` (Vite dev server). `npm run build` type-checks and builds; `npm run lint` runs ESLint.
-- **Backend**: a standard FastAPI app under `backend/` — `pip install -r requirements.txt` then `uvicorn main:app --reload` (set `DATABASE_URL`, or let it fall back to SQLite). `init_db()` applies lightweight column migrations and `seed.py` seeds the catalog.
+- **Backend**: a standard FastAPI app under `backend/` — `pip install -r requirements.txt` then `uvicorn main:app --reload` (set `SECRET_KEY` and `SUPERADMIN_PASSWORD`; set `DATABASE_URL`, or let it fall back to SQLite). `init_db()` applies lightweight column migrations and `seed.py` seeds the catalog.
+- **Backend tests**: `cd backend && pip install -r requirements-dev.txt && python -m pytest`. They use a temporary SQLite database and generated secrets.
 
 ## Security
 

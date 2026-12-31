@@ -5,15 +5,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+from config import SECRET_KEY
 from db import models
 from db.database import get_db
 import hashlib
 import schemas
-import os
 
 router = APIRouter()
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev_hub_secret_key_12345")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days — lab-friendly; avoids frequent re-login
 

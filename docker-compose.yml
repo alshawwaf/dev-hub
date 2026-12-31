@@ -7,7 +7,7 @@ services:
     restart: always
     environment:
       - POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=password
+      - POSTGRES_PASSWORD=${DEV_HUB_DB_PASSWORD:?set DEV_HUB_DB_PASSWORD in .env (see .env.example)}
       - POSTGRES_DB=dev_hub
     volumes:
       - dev_hub_db_data:/var/lib/postgresql/data
@@ -19,11 +19,11 @@ services:
     container_name: dev_hub_backend
     restart: always
     environment:
-      - DATABASE_URL=postgresql://admin:password@dev_hub_db:5432/dev_hub
-      - SECRET_KEY=dev_hub_secret_key_12345
+      - DATABASE_URL=postgresql://admin:${DEV_HUB_DB_PASSWORD:?set DEV_HUB_DB_PASSWORD in .env (see .env.example)}@dev_hub_db:5432/dev_hub
+      - SECRET_KEY=${DEV_HUB_SECRET_KEY:?set DEV_HUB_SECRET_KEY in .env (see .env.example)}
       - DOMAIN=${DOMAIN:-ai.alshawwaf.ca}
       - SUPERADMIN_EMAIL=${SUPERADMIN_EMAIL:-admin@ai.alshawwaf.ca}
-      - SUPERADMIN_PASSWORD=${SUPERADMIN_PASSWORD:-ChangeThisPassword123!}
+      - SUPERADMIN_PASSWORD=${DEV_HUB_SUPERADMIN_PASSWORD:?set DEV_HUB_SUPERADMIN_PASSWORD in .env (see .env.example)}
       # Optional: seed a read+write API key equal to this token so /api/mcp
       # accepts `Bearer $DEVHUB_MCP_TOKEN` on a fresh deploy (matches the token
       # provisioned into the n8n DevHub agent). Empty = no-op (mint keys in the UI).

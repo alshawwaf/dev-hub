@@ -1,3 +1,4 @@
+from config import SUPERADMIN_PASSWORD
 from db.database import SessionLocal
 from db import models
 from migrate import init_db
@@ -21,7 +22,7 @@ def seed():
 
         # Seed Superadmin
         admin_email = os.getenv("SUPERADMIN_EMAIL", f"admin@{DOMAIN}")
-        admin_password = os.getenv("SUPERADMIN_PASSWORD", "ChangeThisPassword123!")
+        admin_password = SUPERADMIN_PASSWORD
 
         user = db.query(models.User).filter(models.User.email == admin_email).first()
         if not user:
