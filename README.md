@@ -192,6 +192,7 @@ Authenticate with `Authorization: Bearer <devhub_ API key>` (or a JWT). A ready-
 
 - **Login-required** JWT authentication; the desktop is gated and admin actions are role-checked. `devhub_` API keys carry `read`/`write`/`admin` scopes enforced centrally (a read-only key can never mutate anything).
 - App **embed URLs** (which can carry tokens) and hub **settings** (e.g. the Dokploy token) are stored **AES-256-GCM encrypted at rest** and only served from authenticated endpoints.
+- The `/embed` proxy serves only signed-in, active users.
 - The `/embed` proxy and the reachability probe **only ever hit admin-registered app URLs** (never user input), always verify upstream TLS, and never follow off-host redirects (no open-proxy / SSRF surface).
 - nginx sets `frame-ancestors` / `X-Frame-Options` on the hub itself and never caches the SPA shell, so redeploys are picked up immediately.
 - Request activity is logged with sensitive query values and headers redacted.

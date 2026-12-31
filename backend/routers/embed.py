@@ -4,6 +4,7 @@
 The iframe points at /embed/{app_id}/...  (same origin as the hub), this relays
 to the registered app's real URL, and strips the anti-framing headers on the way
 back. Security posture:
+  - only a signed-in, active user gets through (session cookie or bearer token);
   - target is NEVER user-controlled — only an admin-registered app's URL, and
     only when that app has proxy_embed enabled (no open proxy / SSRF surface);
   - upstream TLS is always verified (never disabled);
@@ -28,6 +29,9 @@ from sqlalchemy.orm import Session
 from starlette.responses import StreamingResponse
 from db import models
 from db.database import SessionLocal
+import sso
+from activity_log import actor_from_auth
+from .auth import read_users_me
 
 router = APIRouter()
 
@@ -69,7 +73,34 @@ def _rewrite_set_cookie(value: str, prefix: str) -> str:
     return ";".join(out)
 
 
-def get_target_base(app_id: int):
+def _bearer(authorization) -> str:
+    scheme, _, token = (authorization or "").partition(" ")
+    return token.strip() if scheme.lower() == "bearer" else ""
+
+
+def require_signed_in(request: Request) -> None:
+    """Let only a signed-in, active user use the proxy.
+
+    An iframe cannot send the hub's bearer token, but it does send the session
+    cookie. The iframe's address is on the hub's own host, so this is a same-site
+    request and SameSite=Lax does not hold the cookie back, for the page itself or
+    for the assets and calls it makes. On another site's page the iframe would get
+    no cookie, and so a 401. Scripts can use a bearer token instead.
+    """
+    db = SessionLocal()  # own short session, for the reason given in get_target_base
+    try:
+        if sso.user_from_cookie(request, db):
+            return
+        token = _bearer(request.headers.get("authorization"))
+        if not token:
+            raise HTTPException(status_code=401, detail="Sign in to the hub to open this app",
+                                headers={"WWW-Authenticate": "Bearer"})
+        read_users_me(request, token, db)  # raises 401/403
+    finally:
+        db.close()
+
+
+def get_target_base(app_id: int, _signed_in: None = Depends(require_signed_in)):
     # Sync dependency: FastAPI runs it in the threadpool, so the psycopg2 lookup
     # never blocks the event loop, and it opens+closes its own session — the
     # connection is back in the pool BEFORE the async handler's slow upstream
@@ -123,6 +154,10 @@ async def proxy(app_id: int, path: str, request: Request, target=Depends(get_tar
     if len(body) > MAX_BODY:
         raise HTTPException(status_code=413, detail="Request too large")
     headers = {k: v for k, v in request.headers.items() if k.lower() not in REQUEST_STRIP}
+    # The hub's own token or API key is for the hub, never for the app behind it.
+    # An Authorization header meant for the app itself still goes through.
+    if actor_from_auth(request.headers.get("authorization")) != "anon":
+        headers = {k: v for k, v in headers.items() if k.lower() != "authorization"}
     method = request.method
 
     # Follow SAME-HOST redirects internally (a '/'→canonical 3xx would otherwise
@@ -192,6 +227,10 @@ async def proxy(app_id: int, path: str, request: Request, target=Depends(get_tar
 async def proxy_ws(websocket: WebSocket, app_id: int, path: str):
     db = SessionLocal()
     try:
+        # Browsers send the session cookie with the handshake; same rule as above.
+        if not sso.user_from_cookie(websocket, db):
+            await websocket.close(code=1008)
+            return
         try:
             base = _target_base(app_id, db)
         except HTTPException:
