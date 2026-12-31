@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Server, Terminal, KeyRound, GraduationCap, Sparkles, ShieldCheck } from 'lucide-react';
+import { Server, Terminal, KeyRound, GraduationCap, Sparkles, ShieldCheck, Clapperboard, Bot, SlidersHorizontal } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { AppInfo } from './types';
 import SystemIcon from './SystemIcon';
@@ -7,7 +7,7 @@ import SystemIcon from './SystemIcon';
 const isImageIcon = (icon?: string) => !!icon && (icon.startsWith('http') || icon.startsWith('/') || icon.startsWith('data:'));
 
 // Glyphs usable as an app icon via `icon: "lucide:Name"`.
-const LUCIDE: Record<string, LucideIcon> = { Server, Terminal, KeyRound, GraduationCap, Sparkles, ShieldCheck };
+const LUCIDE: Record<string, LucideIcon> = { Server, Terminal, KeyRound, GraduationCap, Sparkles, ShieldCheck, Clapperboard, Bot, SlidersHorizontal };
 
 // A logo image that degrades to a letter monogram if the file 404s or fails to
 // load, so a missing logo never renders as a blank/greyed tile.

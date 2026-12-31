@@ -10,6 +10,9 @@ const TINTS: Record<string, string> = {
   'saml idp simulator': 'linear-gradient(145deg,#f59e0b,#d97706)',
   'training portal': 'linear-gradient(145deg,#3b82f6,#1d4ed8)',
   'ai basic training': 'linear-gradient(145deg,#ec4899,#db2777)',
+  'narrated video builder': 'linear-gradient(145deg,#f43f5e,#be123c)',
+  'claude code agent': 'linear-gradient(145deg,#ea8a5f,#c2562f)',
+  'gaia os in smartconsole': 'linear-gradient(145deg,#14b8a6,#0f766e)',
   // real logos on tinted tiles
   'n8n workflow': 'linear-gradient(145deg,#2b2733,#15131c)',
   'open webui': 'linear-gradient(145deg,#202024,#0b0b0e)',

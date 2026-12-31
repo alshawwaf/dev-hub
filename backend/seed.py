@@ -197,6 +197,35 @@ def seed():
                     icon="lucide:Compass",
                     is_live=True
                 ),
+                # Pages under pages.<domain>. embeddable is set here rather than in
+                # embed_direct below, so an admin who turns it off keeps it off.
+                models.Application(
+                    name="Narrated Video Builder",
+                    description="Turns a slide deck and a script into a narrated video",
+                    url=f"https://pages.{DOMAIN}/narrated-video-builder/",
+                    category="Developer Tools",
+                    icon="lucide:Clapperboard",
+                    is_live=True,
+                    embeddable=True
+                ),
+                models.Application(
+                    name="Claude Code Agent",
+                    description="Claude Code rebuilt as n8n, Flowise and Langflow agents",
+                    url=f"https://pages.{DOMAIN}/claude-code-agent/",
+                    category="Agentic AI",
+                    icon="lucide:Bot",
+                    is_live=True,
+                    embeddable=True
+                ),
+                models.Application(
+                    name="Gaia OS in SmartConsole",
+                    description="Configures Gaia OS on many gateways from SmartConsole through Ansible",
+                    url=f"https://pages.{DOMAIN}/gaia-os-in-smartconsole/",
+                    category="Automation",
+                    icon="lucide:SlidersHorizontal",
+                    is_live=True,
+                    embeddable=True
+                ),
         ]
         added = 0
         for app in apps:

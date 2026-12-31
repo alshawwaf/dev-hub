@@ -28,6 +28,9 @@ Every app is reachable at `<subdomain>.<domain>` behind the same Traefik + Cloud
 | **Identity Provider (IdP)** | SAML / SCIM Identity Provider simulator for SSO demos | `idp` | [SAML_IDP_Simulator](https://github.com/alshawwaf/SAML_IDP_Simulator) |
 | **OpenClaw** | Agentic browser (third-party), embedded in the hub | `claw` | third-party |
 | **Script Builder** | Check Point deployment-script builder | `scriptbuilder` | `cp-script-builder` (private) |
+| **Narrated Video Builder** | Turns a slide deck and a script into a narrated video | `pages` (`/narrated-video-builder/`) | |
+| **Claude Code Agent** | Claude Code rebuilt as n8n, Flowise and Langflow agents | `pages` (`/claude-code-agent/`) | |
+| **Gaia OS in SmartConsole** | Configures Gaia OS on many gateways from SmartConsole through Ansible | `pages` (`/gaia-os-in-smartconsole/`) | |
 
 > The CP Agentic MCP Playground surfaces as several windows on the board (n8n, Open WebUI, Flowise, Langflow, and the Langfuse trace UI), all from the one repo.
 
