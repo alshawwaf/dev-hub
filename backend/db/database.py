@@ -3,8 +3,24 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 import os
 
+
+
+def with_driver(url: str) -> str:
+    """Name the PostgreSQL driver that the image installs.
+
+    A bare postgresql:// address means psycopg2 in SQLAlchemy 2.0 and psycopg 3 in
+    SQLAlchemy 2.1. requirements.txt installs psycopg2, so with 2.1 the backend
+    stopped at start with "No module named 'psycopg'". An address that already
+    names a driver is left as it is.
+    """
+    for bare in ("postgresql://", "postgres://"):
+        if url.startswith(bare):
+            return "postgresql+psycopg2://" + url[len(bare):]
+    return url
+
+
 # Use SQLite stored in /app/data for persistence
-SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:////app/data/dev_hub.db")
+SQLALCHEMY_DATABASE_URL = with_driver(os.getenv("DATABASE_URL", "sqlite:////app/data/dev_hub.db"))
 
 if "sqlite" in SQLALCHEMY_DATABASE_URL:
     engine = create_engine(
