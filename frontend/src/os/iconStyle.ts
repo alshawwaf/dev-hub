@@ -1,26 +1,37 @@
 import type { AppInfo } from './types';
 
-// Per-app squircle tile background. Bespoke apps get a vibrant brand gradient
-// (paired with a white lucide glyph via icon = "lucide:Name"); real-logo apps
-// get a deep brand-tinted tile so the logo reads cohesively on the dark desktop.
+// Per-app squircle tile background. In-house apps get a vibrant gradient under
+// their white drawing (icon = "/logos/<name>.svg", or a "lucide:Name" glyph);
+// real-logo apps get a deep brand-tinted tile so the logo reads cohesively on
+// the dark desktop.
 const TINTS: Record<string, string> = {
-  // bespoke (gradient + glyph)
-  'demo server': 'linear-gradient(145deg,#64748b,#334155)',
-  'script builder': 'linear-gradient(145deg,#3b82f6,#4f46e5)',
-  'saml idp simulator': 'linear-gradient(145deg,#f59e0b,#d97706)',
-  'training portal': 'linear-gradient(145deg,#3b82f6,#1d4ed8)',
+  // in-house apps and lab services: a vibrant gradient under a white drawing (/logos/*.svg)
+  'ai guardrails playground': 'linear-gradient(145deg,#8b5cf6,#6d28d9)',
+  'ai guardrails demo': 'linear-gradient(145deg,#8b5cf6,#6d28d9)',
+  'docs to swagger': 'linear-gradient(145deg,#10b981,#047857)',
   'ai basic training': 'linear-gradient(145deg,#ec4899,#db2777)',
+  'drawbridge': 'linear-gradient(145deg,#0ea5e9,#0369a1)',
+  'identity provider (idp)': 'linear-gradient(145deg,#f59e0b,#d97706)',
+  'idp simulator': 'linear-gradient(145deg,#f59e0b,#d97706)',
+  'saml idp simulator': 'linear-gradient(145deg,#f59e0b,#d97706)',
+  'threat prevention server': 'linear-gradient(145deg,#ef4444,#b91c1c)',
+  'demo server': 'linear-gradient(145deg,#ef4444,#b91c1c)',
+  'script builder': 'linear-gradient(145deg,#3b82f6,#4f46e5)',
+  'policypilot': 'linear-gradient(145deg,#6366f1,#4338ca)',
+  'policy pilot': 'linear-gradient(145deg,#6366f1,#4338ca)',
+  'training portal': 'linear-gradient(145deg,#3b82f6,#1d4ed8)',
   'narrated video builder': 'linear-gradient(145deg,#f43f5e,#be123c)',
   'claude code agent': 'linear-gradient(145deg,#ea8a5f,#c2562f)',
   'gaia os in smartconsole': 'linear-gradient(145deg,#14b8a6,#0f766e)',
+  'langfuse': 'linear-gradient(145deg,#06b6d4,#0e7490)',
+  'ai-infra-guard': 'linear-gradient(145deg,#22c55e,#15803d)',
+  'dokploy': 'linear-gradient(145deg,#64748b,#334155)',
   // real logos on tinted tiles
   'n8n workflow': 'linear-gradient(145deg,#2b2733,#15131c)',
   'open webui': 'linear-gradient(145deg,#202024,#0b0b0e)',
   'flowise': 'linear-gradient(145deg,#211d3f,#12102a)',
   'langflow': 'linear-gradient(145deg,#10231f,#0a1512)',
   'openclaw': 'linear-gradient(145deg,#2a1518,#180b0d)',
-  'ai guardrails demo': 'linear-gradient(145deg,#8b5cf6,#6d28d9)',
-  'docs to swagger': 'linear-gradient(145deg,#12241f,#0a1813)',
 };
 
 // Deterministic dark, hue-varied gradient for any app not in TINTS (custom or

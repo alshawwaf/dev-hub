@@ -42,6 +42,42 @@ def test_new_pages_are_added_once_and_edits_survive():
         db.close()
 
 
+def test_old_names_are_renamed_not_doubled_and_default_icons_move_on():
+    db = SessionLocal()
+    try:
+        by_name = lambda name: db.query(models.Application).filter(models.Application.name == name).one()  # noqa: E731
+        idp, pilot, bridge = by_name("Identity Provider (IdP)"), by_name("PolicyPilot"), by_name("Drawbridge")
+        total = db.query(models.Application).count()
+
+        # An older board: two former names, one earlier default icon, one icon an admin chose.
+        idp.name, idp.icon = "IDP Simulator", "lucide:KeyRound"
+        pilot.name, pilot.icon = "Policy Pilot", "https://lab.example.com/own.png"
+        bridge.icon = "lucide:Cable"
+        db.commit()
+
+        seed()
+
+        db.expire_all()
+        names = [a.name for a in db.query(models.Application).all()]
+        assert len(names) == len(set(names)) == total
+        assert (idp.name, idp.icon) == ("Identity Provider (IdP)", "/logos/identity-provider.svg")
+        assert (pilot.name, pilot.icon) == ("PolicyPilot", "https://lab.example.com/own.png")
+        assert bridge.icon == "/logos/drawbridge.svg"
+    finally:
+        db.close()
+
+
+def test_every_logo_of_the_catalog_is_a_file():
+    logos = Path(__file__).resolve().parents[2] / "frontend" / "public" / "logos"
+    db = SessionLocal()
+    try:
+        icons = [a.icon for a in db.query(models.Application).all() if a.icon and a.icon.startswith("/logos/")]
+    finally:
+        db.close()
+    assert icons
+    assert [i for i in icons if not (logos / i.removeprefix("/logos/")).is_file()] == []
+
+
 def test_first_schema_is_migrated(tmp_path):
     """A database with only the first release's tables gets every later column."""
     db_file = tmp_path / "old.db"

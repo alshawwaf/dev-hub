@@ -67,6 +67,32 @@ def seed():
                 db.commit()
                 print("Seeded MCP bootstrap API key from DEVHUB_MCP_TOKEN.")
 
+        # Name-consistency migration: converge existing board rows onto the
+        # canonical display names (idempotent — only renames when the old name
+        # exists and the new one doesn't, so it never clobbers or duplicates).
+        # It runs BEFORE the sync below: the sync adds every app whose name is
+        # missing, so an old name left in place would get a second tile.
+        renames = [
+            ("SAML IDP Simulator", "Identity Provider (IdP)"),
+            ("IDP Simulator", "Identity Provider (IdP)"),
+            ("KhalIDP", "Identity Provider (IdP)"),
+            ("Policy Pilot", "PolicyPilot"),
+            ("Demo Server", "Threat Prevention Server"),
+            ("CP Demo Server", "Threat Prevention Server"),
+            ("CP Script Builder", "Script Builder"),
+            ("Docs-to-Swagger", "Docs to Swagger"),
+        ]
+        renamed = 0
+        for old, new in renames:
+            old_row = db.query(models.Application).filter(models.Application.name == old).first()
+            new_row = db.query(models.Application).filter(models.Application.name == new).first()
+            if old_row and not new_row:
+                old_row.name = new
+                renamed += 1
+        if renamed:
+            db.commit()
+            print(f"Name-consistency migration renamed {renamed} app(s).")
+
         # Seed/upsert applications — adds any missing by name,
         # leaves existing rows untouched so admin edits survive redeploys.
         print("Syncing applications...")
@@ -77,7 +103,7 @@ def seed():
                     url=f"https://guardrails.{DOMAIN}",
                     github_url="https://github.com/alshawwaf/ai-guardrails-demo",
                     category="AI Security",
-                    icon="/logos/guardrails.png",
+                    icon="/logos/ai-guardrails.svg",
                     is_live=True
                 ),
                 models.Application(
@@ -95,7 +121,7 @@ def seed():
                     url=f"https://swagger.{DOMAIN}",
                     github_url="https://github.com/alshawwaf/cp-docs-to-swagger",
                     category="Developer Tools",
-                    icon="/logos/swagger.png",
+                    icon="/logos/docs-to-swagger.svg",
                     is_live=True
                 ),
                 models.Application(
@@ -149,7 +175,7 @@ def seed():
                     url=f"https://learn.{DOMAIN}",
                     github_url="https://github.com/alshawwaf/ai-basic-training",
                     category="Training",
-                    icon="/logos/ai-basic-training.png",
+                    icon="/logos/ai-basic-training.svg",
                     is_live=True
                 ),
                 models.Application(
@@ -158,7 +184,7 @@ def seed():
                     url=f"https://dcsim.{DOMAIN}",
                     github_url="https://github.com/alshawwaf/Drawbridge",
                     category="Integration",
-                    icon="lucide:Cable",
+                    icon="/logos/drawbridge.svg",
                     is_live=True
                 ),
                 models.Application(
@@ -167,7 +193,7 @@ def seed():
                     url=f"https://idp.{DOMAIN}",
                     github_url="https://github.com/alshawwaf/SAML_IDP_Simulator",
                     category="Security Demo",
-                    icon="lucide:KeyRound",
+                    icon="/logos/identity-provider.svg",
                     is_live=True
                 ),
                 models.Application(
@@ -176,7 +202,7 @@ def seed():
                     url=f"https://threat.{DOMAIN}",
                     github_url="https://github.com/alshawwaf/cp_demo_server",
                     category="Security Demo",
-                    icon="lucide:Server",
+                    icon="/logos/threat-prevention.svg",
                     is_live=True
                 ),
                 models.Application(
@@ -185,7 +211,7 @@ def seed():
                     url=f"https://scriptbuilder.{DOMAIN}",
                     github_url="https://github.com/alshawwaf/cp-script-builder",
                     category="Developer Tools",
-                    icon="lucide:Terminal",
+                    icon="/logos/script-builder.svg",
                     is_live=True
                 ),
                 models.Application(
@@ -194,7 +220,35 @@ def seed():
                     url=f"https://policypilot.{DOMAIN}",
                     github_url="https://github.com/alshawwaf/PolicyPilot",
                     category="Automation",
-                    icon="lucide:Compass",
+                    icon="/logos/policypilot.svg",
+                    is_live=True
+                ),
+                # Services of the lab host that had no tile.
+                models.Application(
+                    name="Langfuse",
+                    description="Traces, latency and cost of every model call the lab agents make",
+                    url=f"https://trace.{DOMAIN}",
+                    github_url="https://github.com/alshawwaf/cp-agentic-mcp-playground",
+                    category="Observability",
+                    icon="/logos/langfuse.svg",
+                    is_live=True
+                ),
+                models.Application(
+                    name="AI-Infra-Guard",
+                    description="AI red teaming: scans models, agents and MCP servers for weaknesses",
+                    url=f"https://aig.{DOMAIN}",
+                    github_url="https://github.com/alshawwaf/cp-agentic-mcp-playground",
+                    category="AI Security",
+                    icon="/logos/ai-infra-guard.svg",
+                    is_live=True
+                ),
+                models.Application(
+                    name="Dokploy",
+                    description="Deploys, updates and routes every app on this host",
+                    url=f"https://dokploy.{DOMAIN}",
+                    github_url="https://github.com/alshawwaf/ubuntu-dokploy-ai",
+                    category="Infrastructure",
+                    icon="/logos/dokploy.svg",
                     is_live=True
                 ),
                 # Pages under pages.<domain>. embeddable is set here rather than in
@@ -204,7 +258,7 @@ def seed():
                     description="Turns a slide deck and a script into a narrated video",
                     url=f"https://pages.{DOMAIN}/narrated-video-builder/",
                     category="Developer Tools",
-                    icon="lucide:Clapperboard",
+                    icon="/logos/narrated-video-builder.svg",
                     is_live=True,
                     embeddable=True
                 ),
@@ -213,7 +267,7 @@ def seed():
                     description="Claude Code rebuilt as n8n, Flowise and Langflow agents",
                     url=f"https://pages.{DOMAIN}/claude-code-agent/",
                     category="Agentic AI",
-                    icon="lucide:Bot",
+                    icon="/logos/claude-code-agent.svg",
                     is_live=True,
                     embeddable=True
                 ),
@@ -222,7 +276,7 @@ def seed():
                     description="Configures Gaia OS on many gateways from SmartConsole through Ansible",
                     url=f"https://pages.{DOMAIN}/gaia-os-in-smartconsole/",
                     category="Automation",
-                    icon="lucide:SlidersHorizontal",
+                    icon="/logos/gaia-os.svg",
                     is_live=True,
                     embeddable=True
                 ),
@@ -238,29 +292,33 @@ def seed():
         db.commit()
         print(f"Application sync complete. Added {added} new app(s).")
 
-        # Default glyph for in-house apps. Fills ONLY an empty icon, so any icon an
-        # admin sets later (including a /logos/… path) is never reverted on redeploy.
-        # (Previously this also overwrote any "/logos/…" value, which silently undid
-        # admin icon edits every deploy.)
-        bespoke_icons = {
-            "Threat Prevention Server": "lucide:Server",
-            "Script Builder": "lucide:Terminal",
-            "Identity Provider (IdP)": "lucide:KeyRound",
-            "Training Portal": "lucide:GraduationCap",
-            "AI Basic Training": "lucide:Sparkles",
-            "AI Guardrails Playground": "lucide:ShieldCheck",
+        # Icons of the in-house apps. An icon is set only when it is empty or still one of the
+        # earlier defaults listed here, so an icon an admin chose is never reverted on redeploy.
+        own_icons = {
+            "AI Guardrails Playground": ("/logos/ai-guardrails.svg", {"/logos/guardrails.png", "lucide:ShieldCheck"}),
+            "Docs to Swagger": ("/logos/docs-to-swagger.svg", {"/logos/swagger.png"}),
+            "AI Basic Training": ("/logos/ai-basic-training.svg", {"/logos/ai-basic-training.png", "lucide:Sparkles"}),
+            "Drawbridge": ("/logos/drawbridge.svg", {"lucide:Cable"}),
+            "Identity Provider (IdP)": ("/logos/identity-provider.svg", {"lucide:KeyRound"}),
+            "Threat Prevention Server": ("/logos/threat-prevention.svg", {"lucide:Server"}),
+            "Script Builder": ("/logos/script-builder.svg", {"lucide:Terminal"}),
+            "PolicyPilot": ("/logos/policypilot.svg", {"lucide:Compass"}),
+            "Narrated Video Builder": ("/logos/narrated-video-builder.svg", {"lucide:Clapperboard"}),
+            "Claude Code Agent": ("/logos/claude-code-agent.svg", {"lucide:Bot"}),
+            "Gaia OS in SmartConsole": ("/logos/gaia-os.svg", {"lucide:SlidersHorizontal"}),
+            "Training Portal": ("lucide:GraduationCap", set()),
         }
         changed = 0
-        for app_name, new_icon in bespoke_icons.items():
+        for app_name, (new_icon, earlier) in own_icons.items():
             row = db.query(models.Application).filter(
                 models.Application.name == app_name
             ).first()
-            if row and not row.icon:
+            if row and (not row.icon or row.icon in earlier):
                 row.icon = new_icon
                 changed += 1
         if changed:
             db.commit()
-            print(f"Icon backfill complete. Updated {changed} app icon(s).")
+            print(f"Icon update complete. Updated {changed} app icon(s).")
 
         # Run every app inside a window. Each app gets its recommended method:
         # framable apps (and root-only SPAs / token dashboards) render the real URL
@@ -350,30 +408,6 @@ def seed():
             owui.proxy_embed = False
             db.commit()
             print("Open WebUI restored to direct embed (same-site frame shares its storage).")
-
-        # Name-consistency migration: converge existing board rows onto the
-        # canonical display names (idempotent — only renames when the old name
-        # exists and the new one doesn't, so it never clobbers or duplicates).
-        renames = [
-            ("SAML IDP Simulator", "Identity Provider (IdP)"),
-            ("IDP Simulator", "Identity Provider (IdP)"),
-            ("KhalIDP", "Identity Provider (IdP)"),
-            ("Policy Pilot", "PolicyPilot"),
-            ("Demo Server", "Threat Prevention Server"),
-            ("CP Demo Server", "Threat Prevention Server"),
-            ("CP Script Builder", "Script Builder"),
-            ("Docs-to-Swagger", "Docs to Swagger"),
-        ]
-        renamed = 0
-        for old, new in renames:
-            old_row = db.query(models.Application).filter(models.Application.name == old).first()
-            new_row = db.query(models.Application).filter(models.Application.name == new).first()
-            if old_row and not new_row:
-                old_row.name = new
-                renamed += 1
-        if renamed:
-            db.commit()
-            print(f"Name-consistency migration renamed {renamed} app(s).")
 
     finally:
         db.close()
