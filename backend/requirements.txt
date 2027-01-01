@@ -1,6 +1,7 @@
 fastapi
 uvicorn
-sqlalchemy
+# The code is written for the 2.0 line. 2.1 also changes the default PostgreSQL driver.
+sqlalchemy>=2.0,<2.1
 psycopg2-binary
 python-dotenv
 python-multipart

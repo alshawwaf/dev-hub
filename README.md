@@ -1,138 +1,193 @@
-# Dev Hub
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/banner-light.svg">
+  <img src="docs/readme/banner-light.svg" width="100%" alt="Dev Hub at a glance: every app of a demo lab on one desktop in your browser. You bring Docker, three secrets in a settings file and your domain. One command, docker compose up, starts it. You get a desktop with 20 app tiles, the API pages and a door for AI agents. In numbers: 20 app tiles, 14 own icons, 8 tools for agents, 3 secrets with no default, 3 containers and 58 backend tests.">
+</picture>
+</p>
 
-A macOS-desktop-style portal that ties the Check Point demo, training and AI/security suite together — each app opens in a draggable, resizable window on a shared desktop.
+**Dev Hub puts every app of a demo lab on one desktop in your browser.** You sign in, see an icon for each app, and open it in a window you can move and resize. Administrators decide which apps are in the catalog. It is the start page of the Check Point demo, training and AI apps that [ubuntu-dokploy-ai](https://github.com/alshawwaf/ubuntu-dokploy-ai) installs on a server.
 
-Dev Hub is the front door to the ecosystem. Deploy the whole suite with a single command via [ubuntu-dokploy-ai](https://github.com/alshawwaf/ubuntu-dokploy-ai).
+<p align="center">
+<a href="#set-it-up"><b>Set it up</b></a> &nbsp;·&nbsp;
+<a href="#what-do-you-want-to-do">Tasks</a> &nbsp;·&nbsp;
+<a href="#the-suite">The suite</a> &nbsp;·&nbsp;
+<a href="#at-a-glance">At a glance</a> &nbsp;·&nbsp;
+<a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
+<a href="#tests">Tests</a> &nbsp;·&nbsp;
+<a href="#documentation">Documentation</a>
+</p>
 
-## Overview
+![The Dev Hub desktop: app icons on the left, the AI Guardrails Playground open in a window, live status cards on the right and the dock at the bottom](docs/screenshots/desktop.png)
 
-Instead of a plain link list, Dev Hub presents the suite as a **desktop OS**: apps live as icons on the desktop and in the dock, and each one opens framed in-place in its own window. It's the "jump server" for the [ubuntu-dokploy-ai](https://github.com/alshawwaf/ubuntu-dokploy-ai) stack — a login-gated internal portal where the catalog, layout, and app lifecycle are all managed from one place.
+<p align="center"><sub>The desktop with one app open. The picture was taken before the newest tiles and icons were added.</sub></p>
 
-The React SPA is served by nginx, which reverse-proxies `/api` and `/embed` to a FastAPI backend, so the whole thing runs same-origin behind one hostname (`hub.<domain>`).
+## Set it up
+
+This runs the hub on your own computer. It starts the hub only, not the apps behind the icons. For a server with all the apps, see [Run it on a lab host](docs/deployment.md).
+
+#### What you need
+
+| Need | Why |
+|---|---|
+| **Docker** with Docker Compose | Runs the three parts of the hub: web page, backend and database. |
+| **Git** | Downloads this repository. |
+| A terminal with **openssl** | Makes the passwords. On Windows, use Git Bash: it includes openssl. |
+
+#### Steps
+
+1. Download the repository and go into its folder.
+   ```bash
+   git clone https://github.com/alshawwaf/dev-hub.git
+   cd dev-hub
+   ```
+2. Make your own settings file, `.env`.
+   ```bash
+   cp .env.example .env
+   ```
+3. **Generate the secrets.** Run this command three times and paste each result into `.env`, after `DEV_HUB_DB_PASSWORD=`, `DEV_HUB_SECRET_KEY=` and `DEV_HUB_SUPERADMIN_PASSWORD=`. In the same file, write your email address after `SUPERADMIN_EMAIL=` and the domain of your apps after `DOMAIN=`.
+   ```bash
+   openssl rand -hex 32
+   ```
+4. Create a file named `docker-compose.override.yml` with this content. Without it the hub runs, but your browser cannot reach it.
+   ```yaml
+   services:
+     dev-hub-frontend:
+       ports:
+         - "127.0.0.1:3001:80"
+   ```
+5. Build and start the hub.
+   ```bash
+   docker compose up -d --build
+   ```
+6. Open <http://localhost:3001> and sign in with your `SUPERADMIN_EMAIL` and `DEV_HUB_SUPERADMIN_PASSWORD`.
+
+> [!IMPORTANT]
+> Set `DOMAIN` before the first start. The app addresses are written into the database once, and a later change of `DOMAIN` does not update them. If you leave it empty here, the icons point to a default domain that is not yours.
+
+#### What you should see
+
+A sign-in page, then a desktop with 20 app icons and a dock. An icon opens its app only if that app runs at its address. If it does not, the window shows an error or a short note.
+
+#### If it goes wrong
+
+| You see | What to do |
+|---|---|
+| `set DEV_HUB_DB_PASSWORD in .env (see .env.example)`, or the same for another name | That value is empty in `.env`. Fill it in (step 3) and repeat step 5. |
+| The browser cannot open `localhost:3001` | Check the file from step 4: its name, and the spaces at the start of each line. Repeat step 5. |
+| `Incorrect email or password` | Use the email and password that were in `.env` at the first start. Changing the password there later [has no effect](docs/configuration.md#change-a-secret-on-a-running-install). |
+| `Invalid email or password` right after the first start | The backend may have started before the database was ready. Run `docker compose restart dev-hub-backend`. |
+| The icons lead to the wrong domain | `DOMAIN` was empty or different at the first start. [Correct the addresses](docs/app-tiles.md#change-an-app). |
+
+## What do you want to do?
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="docs/deployment.md"><img src="docs/readme/task-deploy.svg" width="48" height="48" alt="Icon: a server"></a><br>
+<b><a href="docs/deployment.md">Run it on a lab host</a></b><br>Put the hub on a server with Dokploy.</td>
+<td width="33%" valign="top"><a href="docs/app-tiles.md"><img src="docs/readme/task-tile.svg" width="48" height="48" alt="Icon: app tiles with a plus sign"></a><br>
+<b><a href="docs/app-tiles.md">Add or change an app tile</a></b><br>Name, icon, address, and start or stop.</td>
+<td width="33%" valign="top"><a href="docs/single-sign-in.md"><img src="docs/readme/task-signin.svg" width="48" height="48" alt="Icon: a shield with a check mark"></a><br>
+<b><a href="docs/single-sign-in.md">Protect another app</a></b><br>Ask for the hub sign-in before the app opens.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="docs/mcp-and-api-keys.md"><img src="docs/readme/task-agent.svg" width="48" height="48" alt="Icon: a robot head"></a><br>
+<b><a href="docs/mcp-and-api-keys.md">Let an AI agent use the hub</a></b><br>Create an API key and connect the agent.</td>
+<td width="33%" valign="top"><a href="docs/configuration.md#change-a-secret-on-a-running-install"><img src="docs/readme/task-secret.svg" width="48" height="48" alt="Icon: a key"></a><br>
+<b><a href="docs/configuration.md#change-a-secret-on-a-running-install">Change a secret</a></b><br>What each change does when there is data.</td>
+<td width="33%" valign="top"><a href="docs/development.md"><img src="docs/readme/task-code.svg" width="48" height="48" alt="Icon: code brackets"></a><br>
+<b><a href="docs/development.md">Work on the code</a></b><br>Run the backend and the page without Docker.</td>
+</tr>
+</table>
 
 ## The suite
 
-Every app is reachable at `<subdomain>.<domain>` behind the same Traefik + Cloudflare Tunnel / Let's Encrypt edge. Dev Hub embeds each one in a window.
+These 20 tiles are added at the first start. Each address is a name under your domain: `guardrails` means `https://guardrails.<DOMAIN>`.
 
-| App | What it does | Subdomain | Repo |
-| --- | --- | --- | --- |
-| **Dev Hub** | macOS-style desktop portal / launcher for the whole suite (this repo) | `hub` | [dev-hub](https://github.com/alshawwaf/dev-hub) |
-| **AI Guardrails Playground** | Test LLM prompt-injection / jailbreak guardrails across providers (Azure OpenAI, OpenAI, Anthropic, Gemini, Ollama) | `guardrails` | [ai-guardrails-demo](https://github.com/alshawwaf/ai-guardrails-demo) |
-| **CP Agentic MCP Playground** | Build AI agents (n8n, Flowise, Langflow, Open WebUI) over Check Point MCP servers, with Langfuse tracing | `n8n` · `chat` · `flowise` · `langflow` · `trace` | [cp-agentic-mcp-playground](https://github.com/alshawwaf/cp-agentic-mcp-playground) |
-| **PolicyPilot** | Turn plain-language / ticket requests into safe Check Point access-policy changes | `policypilot` | [PolicyPilot](https://github.com/alshawwaf/PolicyPilot) |
-| **Drawbridge** | Datacenter Simulator serving Check Point / CloudGuard-format datacenter feeds for PoV demos | `dcsim` | [Drawbridge](https://github.com/alshawwaf/Drawbridge) |
-| **Threat Prevention Server** | Check Point threat-prevention demo / data server | `threat` | [cp_demo_server](https://github.com/alshawwaf/cp_demo_server) |
-| **Training Portal** | Hands-on lab portal (Apache Guacamole remote access) | `training` | [training-portal](https://github.com/alshawwaf/training-portal) |
-| **AI Basic Training** | Introductory AI / security training portal | `learn` | [ai-basic-training](https://github.com/alshawwaf/ai-basic-training) |
-| **Docs to Swagger** | Convert Check Point API documentation into browsable OpenAPI / Swagger | `swagger` | [cp-docs-to-swagger](https://github.com/alshawwaf/cp-docs-to-swagger) |
-| **Identity Provider (IdP)** | SAML / SCIM Identity Provider simulator for SSO demos | `idp` | [SAML_IDP_Simulator](https://github.com/alshawwaf/SAML_IDP_Simulator) |
-| **OpenClaw** | Agentic browser (third-party), embedded in the hub | `claw` | third-party |
-| **Script Builder** | Check Point deployment-script builder | `scriptbuilder` | `cp-script-builder` (private) |
+| App | What it does | Address |
+|---|---|---|
+| [AI Guardrails Playground](https://github.com/alshawwaf/ai-guardrails-demo) | Tests AI security guardrails | `guardrails` |
+| [Training Portal](https://github.com/alshawwaf/training-portal) | AI development training platform | `training` |
+| [AI Basic Training](https://github.com/alshawwaf/ai-basic-training) | Lessons on machine learning, neural networks and generative AI | `learn` |
+| [Docs to Swagger](https://github.com/alshawwaf/cp-docs-to-swagger) | Converts API documentation to OpenAPI | `swagger` |
+| [Drawbridge](https://github.com/alshawwaf/Drawbridge) | Connectors and simulators for lab integrations | `dcsim` |
+| [PolicyPilot](https://github.com/alshawwaf/PolicyPilot) | Turns a ticket into a Check Point policy change | `policypilot` |
+| [Identity Provider (IdP)](https://github.com/alshawwaf/SAML_IDP_Simulator) | Simulates SAML sign-in and SCIM user provisioning | `idp` |
+| [Threat Prevention Server](https://github.com/alshawwaf/cp_demo_server) | Tests IPS, malware emulation and network controls | `threat` |
+| [Script Builder](https://github.com/alshawwaf/cp-script-builder) | Generates firewall deployment scripts | `scriptbuilder` |
+| n8n Workflow ¹ | Automates work with AI workflows | `n8n` |
+| Open WebUI ¹ | Chat page for AI models | `chat` |
+| Flowise ¹ | Visual builder for AI flows | `flowise` |
+| Langflow ¹ | Visual designer for AI pipelines | `langflow` |
+| Langfuse ¹ ² | Shows traces, delay and cost of AI model calls | `trace` |
+| AI-Infra-Guard ¹ ² | Scans models, agents and MCP servers for weaknesses | `aig` |
+| [OpenClaw](https://github.com/openclaw) | Personal AI assistant gateway | `claw` |
+| [Dokploy](https://github.com/alshawwaf/ubuntu-dokploy-ai) ² | Deploys, updates and routes every app on the host | `dokploy` |
+| Narrated Video Builder | Turns slides and a script into a narrated video | `pages`, `/narrated-video-builder/` |
+| Claude Code Agent | Claude Code rebuilt as n8n, Flowise and Langflow agents | `pages`, `/claude-code-agent/` |
+| Gaia OS in SmartConsole | Configures Gaia OS on many gateways through Ansible | `pages`, `/gaia-os-in-smartconsole/` |
 
-> The CP Agentic MCP Playground surfaces as several windows on the board (n8n, Open WebUI, Flowise, Langflow, and the Langfuse trace UI), all from the one repo.
+<sub>¹ Comes from the CP Agentic MCP Playground repository. ² Shows an Open app button that leads to a new browser tab. The others open inside the window, if the app allows it.</sub>
 
-## Features
+## At a glance
 
-- **Desktop OS metaphor** — dock, desktop icons, and draggable/resizable app windows with real traffic-light controls. Windows remember their size, position, and maximized state per user.
-- **Folders** — right-click → New Folder (inline-named, macOS-style), drag apps in, color them, and open a Launchpad-style folder view.
-- **Spotlight (⌘K)** — a command palette to search and launch any app from the keyboard.
-- **Widgets rail** — live cards for System (host uptime / load / memory / disk), App health, API activity (sparkline), Errors today, and Recent activity; toggle and arrange per user.
-- **In-window app embedding** — apps render inside a window via iframe. A server-side reachability + framing **probe** shows a clean "offline / not deployed / can't be framed" launcher card instead of a raw cross-origin error. A same-origin `/embed` reverse proxy is available for apps that block framing but tolerate a path prefix (direct embed + an edge `frame-ancestors` allowance is the default path).
-- **Per-user layout** — each signed-in user's icon positions, dock/desktop placement, folders, widgets, icon colors, and theme (dark / light / **auto**) follow them across devices; the admin sets the shared default.
-- **Admin management** — add, edit, rename, delete, and place apps from an in-window Application Settings panel; snapshot the current layout as everyone's default.
-- **App lifecycle** — map an app to its Dokploy service and start / stop / restart / redeploy it from the hub (the hub refuses to power itself off).
-- **API keys** — mint scoped `devhub_…` bearer keys (read / write / admin) for scripts and agents; only a SHA-256 hash is stored and the raw key is shown once.
-- **MCP endpoint** — an MCP server at `/api/mcp` lets an LLM agent drive the hub (see [MCP server & agents](#mcp-server--agents)).
-- **Activity log & notifications** — every request is captured (with sensitive values redacted) and admin actions raise a notification in the menu-bar bell.
-- **Themed API docs** — a branded Swagger UI at `/api/docs` with an Authorize button that accepts a JWT or a `devhub_` API key.
+| Fact | Value |
+|---|---|
+| Address | `https://hub.<DOMAIN>` on a server, `http://localhost:3001` with the steps above |
+| API reference | `/api/docs` at the same address |
+| Ports inside Docker | Web page 80, backend 8000, database 5432. The compose files open none of them to the outside. |
+| Required variables | `DEV_HUB_DB_PASSWORD`, `DEV_HUB_SECRET_KEY`, `DEV_HUB_SUPERADMIN_PASSWORD`. None has a default. |
+| Where data lives | PostgreSQL 15, in the Docker volume `dev_hub_db_data` |
+| Sign-in lasts | 7 days in the hub, 8 hours for the apps behind it (renewed every hour while the hub is open) |
 
-## Screenshots
+## How it works
 
-![The Dev Hub desktop with the AI Guardrails Playground open in a window](docs/screenshots/desktop.png)
+The web page is a React app, served by the web server nginx. nginx passes `/api` and `/embed` to the backend, so the browser only talks to one address. The backend is written in Python with FastAPI and keeps its data in PostgreSQL.
 
-## Quick start
+At every start the backend adds missing database columns, creates the first administrator if that user does not exist, and runs the **seed**: the step that fills the app catalog. The seed renames old tile names first, then adds the tiles that are missing.
 
-Prerequisites: Docker and Docker Compose.
+## Repository map
+
+```text
+dev-hub
+├── backend/                     the API (FastAPI)
+│   ├── main.py                  entry point
+│   ├── seed.py                  the app catalog and the first administrator
+│   ├── sso.py                   the shared sign-in
+│   ├── routers/                 one file per part of the API
+│   └── tests/                   the backend tests
+├── frontend/                    the web page (React)
+│   ├── src/os/                  desktop, windows, dock, search, settings
+│   ├── public/logos/            app icons
+│   └── nginx.conf               web server settings
+├── docs/                        the pages listed below
+├── docker-compose.yml           local setup, built from this folder
+└── docker-compose.dokploy.yml   server setup, with ready-made images
+```
+
+## Tests
+
+There are 58 backend tests. They cover the required settings, the shared sign-in, the sign-in on `/embed`, the seed and the upgrade of an older database. They use a temporary SQLite database, so they do not cover Docker, nginx, Traefik or PostgreSQL.
 
 ```bash
-git clone https://github.com/alshawwaf/dev-hub.git
-cd dev-hub
-docker compose up -d --build
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest -q tests
 ```
 
-This builds Postgres, the FastAPI backend, and the nginx-served frontend. The backend auto-applies migrations and seeds the app catalog + superadmin on startup.
+The web page has no tests of its own. Its type check is in [Work on the code](docs/development.md#check-your-change).
 
-The frontend container listens on port 80 internally, but the compose file **publishes no host port by design** (in production Traefik routes to it). To browse it locally, publish a port on the `dev-hub-frontend` service:
+## Documentation
 
-```yaml
-    ports:
-      - "3001:80"
-```
+| You want to | Read |
+|---|---|
+| Find your way around the desktop | [docs/desktop.md](docs/desktop.md) |
+| Run the hub on a server | [docs/deployment.md](docs/deployment.md) |
+| Look up a setting or change a secret (configuration) | [docs/configuration.md](docs/configuration.md) |
+| Add, change, hide or restart an app | [docs/app-tiles.md](docs/app-tiles.md) |
+| Put the hub sign-in in front of another app | [docs/single-sign-in.md](docs/single-sign-in.md) |
+| Connect a script or an AI agent | [docs/mcp-and-api-keys.md](docs/mcp-and-api-keys.md) |
+| Know what is protected, and what is not | [docs/security.md](docs/security.md) |
+| Change the code | [docs/development.md](docs/development.md) |
 
-then re-run `docker compose up -d` and open:
-
-- **App**: http://localhost:3001
-- **API docs**: http://localhost:3001/api/docs
-
-The default superadmin is `admin@ai.alshawwaf.ca` / `ChangeThisPassword123!` (override via env — see [Configuration](#configuration)).
-
-### Re-seed the catalog
-
-The backend seeds on startup and is idempotent, so a redeploy loses nothing (data also persists in the `dev_hub_db_data` volume). To re-run the seed by hand:
-
-```bash
-docker exec dev_hub_backend python seed.py
-```
-
-## Deployment
-
-In production Dev Hub runs as `hub.<domain>` inside the [ubuntu-dokploy-ai](https://github.com/alshawwaf/ubuntu-dokploy-ai) stack (bare-metal Ubuntu + Docker + Dokploy + Traefik, with a Cloudflare Tunnel or Let's Encrypt).
-
-Dokploy builds `./backend` and `./frontend` from source using `docker-compose.dokploy.yml` and injects a rendered `.env`. There is no bundled reverse proxy or host port publishing there — Dokploy wires Traefik to the frontend service, and the frontend's nginx (`frontend/nginx.conf`) reverse-proxies `/api` and `/embed` to the backend so the app is served same-origin. The installer-supplied `.env` keys are `DOMAIN`, `DEV_HUB_DB_PASSWORD`, `DEV_HUB_SECRET_KEY`, `DEV_HUB_SUPERADMIN_PASSWORD`, `DEVHUB_MCP_TOKEN` (and optional `SUPERADMIN_EMAIL`).
-
-The in-app **Guide** (top-bar menu → Guide) walks through the full deployment.
-
-## Configuration
-
-Environment variables read by the backend:
-
-| Variable | Description |
-| --- | --- |
-| `DATABASE_URL` | SQLAlchemy connection string. Defaults to SQLite at `/app/data/dev_hub.db`; the compose files set Postgres. |
-| `SECRET_KEY` | JWT signing key **and** the source of the AES-256-GCM key (its SHA-256) used to encrypt embed URLs and hub settings at rest. Pin it so sessions and encrypted values survive redeploys. |
-| `DOMAIN` | Base domain used to derive the default app URLs (`<subdomain>.<domain>`) when seeding. |
-| `SUPERADMIN_EMAIL` | Email of the first admin, created on seed (defaults to `admin@<DOMAIN>`). |
-| `SUPERADMIN_PASSWORD` | Password for the seeded admin. |
-| `DEVHUB_MCP_TOKEN` | Optional. When set, seed provisions an active read+write API key whose secret is this token, so `/api/mcp` accepts `Bearer <token>` on a fresh deploy without minting a key by hand. Empty = no-op. |
-
-The Dokploy control-plane URL + API token are **not** environment variables — an admin sets them in-app (encrypted at rest as `HubSetting` rows), and the token is never returned by any endpoint.
-
-## MCP server & agents
-
-Dev Hub exposes an MCP server (Streamable HTTP, JSON-RPC 2.0) at `POST /api/mcp` so an LLM agent can drive the hub programmatically. Tools are thin wrappers over the same functions the REST endpoints use:
-
-- **Read** (any valid credential): `list_apps`, `get_app`, `probe_app`, `app_status`.
-- **Admin** (admin JWT session or admin-scoped key): `create_app`, `update_app`, `delete_app`, `power_action`.
-
-Authenticate with `Authorization: Bearer <devhub_ API key>` (or a JWT). A ready-to-import n8n workflow ships at [`docs/devhub-agent.json`](docs/devhub-agent.json); it authenticates with the `DEVHUB_MCP_TOKEN` set in the deploy environment, so the agent works on a fresh deploy without a human minting a key first.
-
-## Tech stack
-
-- **Frontend**: React 19, Vite, TypeScript, `react-router-dom` 7, `lucide-react` icons, axios; a hand-rolled CSS design system (deep-space glassmorphism).
-- **Backend**: FastAPI (Python 3.11), SQLAlchemy, Pydantic; `python-jose` (JWT), `passlib`/`bcrypt`, `httpx`, `websockets`, and `cryptography` (AES-256-GCM).
-- **Database**: PostgreSQL in production (SQLite fallback for local/dev).
-- **Serving**: nginx serves the SPA and reverse-proxies `/api` and `/embed` to the backend (uvicorn, single worker — the DB pool and sync threadpool are sized per process).
-- **Packaging**: Docker + Docker Compose; deployed via Dokploy / Traefik.
-
-## Development
-
-- **Frontend**: `cd frontend && npm install && npm run dev` (Vite dev server). `npm run build` type-checks and builds; `npm run lint` runs ESLint.
-- **Backend**: a standard FastAPI app under `backend/` — `pip install -r requirements.txt` then `uvicorn main:app --reload` (set `DATABASE_URL`, or let it fall back to SQLite). `init_db()` applies lightweight column migrations and `seed.py` seeds the catalog.
-
-## Security
-
-- **Login-required** JWT authentication; the desktop is gated and admin actions are role-checked. `devhub_` API keys carry `read`/`write`/`admin` scopes enforced centrally (a read-only key can never mutate anything).
-- App **embed URLs** (which can carry tokens) and hub **settings** (e.g. the Dokploy token) are stored **AES-256-GCM encrypted at rest** and only served from authenticated endpoints.
-- The `/embed` proxy and the reachability probe **only ever hit admin-registered app URLs** (never user input), always verify upstream TLS, and never follow off-host redirects (no open-proxy / SSRF surface).
-- nginx sets `frame-ancestors` / `X-Frame-Options` on the hub itself and never caches the SPA shell, so redeploys are picked up immediately.
-- Request activity is logged with sensitive query values and headers redacted.
+<p align="center"><sub>Dev Hub · the start page of the <a href="https://github.com/alshawwaf/ubuntu-dokploy-ai">ubuntu-dokploy-ai</a> suite</sub></p>

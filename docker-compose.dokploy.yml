@@ -15,7 +15,8 @@
 #
 # Required .env keys (installer-supplied): DOMAIN, DEV_HUB_DB_PASSWORD,
 # DEV_HUB_SECRET_KEY, DEV_HUB_SUPERADMIN_PASSWORD, DEVHUB_MCP_TOKEN.
-# Optional: SUPERADMIN_EMAIL (defaults to admin@${DOMAIN}).
+# Optional: SUPERADMIN_EMAIL (defaults to admin@${DOMAIN}), HUB_URL (defaults to
+# https://hub.${DOMAIN}).
 
 services:
   dev_hub_db:
@@ -23,7 +24,7 @@ services:
     restart: always
     environment:
       - POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=${DEV_HUB_DB_PASSWORD}
+      - POSTGRES_PASSWORD=${DEV_HUB_DB_PASSWORD:?set DEV_HUB_DB_PASSWORD in .env (see .env.example)}
       - POSTGRES_DB=dev_hub
     volumes:
       - dev_hub_db_data:/var/lib/postgresql/data
@@ -37,11 +38,13 @@ services:
     # build: ./backend
     restart: always
     environment:
-      - DATABASE_URL=postgresql://admin:${DEV_HUB_DB_PASSWORD}@dev_hub_db:5432/dev_hub
-      - SECRET_KEY=${DEV_HUB_SECRET_KEY}
+      - DATABASE_URL=postgresql://admin:${DEV_HUB_DB_PASSWORD:?set DEV_HUB_DB_PASSWORD in .env (see .env.example)}@dev_hub_db:5432/dev_hub
+      - SECRET_KEY=${DEV_HUB_SECRET_KEY:?set DEV_HUB_SECRET_KEY in .env (see .env.example)}
       - DOMAIN=${DOMAIN}
+      # Public address of the hub, for sign-in redirects. Empty = https://hub.<DOMAIN>.
+      - HUB_URL=${HUB_URL:-}
       - SUPERADMIN_EMAIL=${SUPERADMIN_EMAIL:-admin@${DOMAIN}}
-      - SUPERADMIN_PASSWORD=${DEV_HUB_SUPERADMIN_PASSWORD}
+      - SUPERADMIN_PASSWORD=${DEV_HUB_SUPERADMIN_PASSWORD:?set DEV_HUB_SUPERADMIN_PASSWORD in .env (see .env.example)}
       # Seeds a read+write API key equal to this token so /api/mcp accepts
       # `Bearer $DEVHUB_MCP_TOKEN` on a fresh deploy. Empty = no-op.
       - DEVHUB_MCP_TOKEN=${DEVHUB_MCP_TOKEN:-}

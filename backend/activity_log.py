@@ -9,14 +9,13 @@ can never exhaust the pool and never blocks a response; under load, events are
 dropped rather than queued without limit. Sensitive fields are redacted before
 anything is persisted.
 """
-import os
 import queue
 import threading
 from jose import jwt, JWTError
+from config import SECRET_KEY
 from db.database import SessionLocal
 from db import models
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev_hub_secret_key_12345")
 ALGORITHM = "HS256"
 RETENTION = 5000      # keep at most this many rows; trim oldest beyond it
 TRIM_EVERY = 200      # only check/trim occasionally (avoids a COUNT per write)
@@ -24,8 +23,10 @@ QUEUE_MAX = 1000      # drop events beyond this rather than block requests
 
 SENSITIVE_SUBSTR = ("password", "token", "secret", "authorization", "cookie", "api_key", "apikey")
 # High-frequency / noisy paths are not worth logging and would add write load:
-# /notifications is polled on a timer, /activity is the feed polling itself.
-EXCLUDED_PREFIXES = ("/activity", "/health", "/embed", "/notifications")
+# /notifications is polled on a timer, /activity is the feed polling itself,
+# /auth/forward runs for every request to a protected app.
+EXCLUDED_PREFIXES = ("/activity", "/health", "/embed", "/notifications",
+                     "/auth/forward", "/auth/session")
 
 _queue: "queue.Queue" = queue.Queue(maxsize=QUEUE_MAX)
 _worker_thread = None

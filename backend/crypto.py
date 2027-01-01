@@ -12,8 +12,9 @@ import os
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-_SECRET = os.getenv("SECRET_KEY", "dev_hub_secret_key_12345")
-_KEY = hashlib.sha256(_SECRET.encode("utf-8")).digest()  # 32 bytes -> AES-256
+from config import SECRET_KEY
+
+_KEY = hashlib.sha256(SECRET_KEY.encode("utf-8")).digest()  # 32 bytes -> AES-256
 _AES = AESGCM(_KEY)
 
 

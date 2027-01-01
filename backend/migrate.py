@@ -30,6 +30,11 @@ def _add_missing_columns():
         pending.append("ALTER TABLE applications ADD COLUMN deploy_kind VARCHAR")
     if "deploy_id" not in existing:
         pending.append("ALTER TABLE applications ADD COLUMN deploy_id VARCHAR")
+    if inspector.has_table("users"):
+        ucols = {col["name"] for col in inspector.get_columns("users")}
+        if "is_active" not in ucols:
+            bool_true = "1" if engine.dialect.name == "sqlite" else "TRUE"
+            pending.append(f"ALTER TABLE users ADD COLUMN is_active BOOLEAN DEFAULT {bool_true}")
     # remembered window geometry, added after the prefs table first shipped
     if inspector.has_table("user_desktop_prefs"):
         upcols = {col["name"] for col in inspector.get_columns("user_desktop_prefs")}
