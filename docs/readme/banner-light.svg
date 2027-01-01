@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 470" width="832" height="470" role="img" aria-labelledby="t d">
+  <title id="t">Dev Hub at a glance</title>
+  <desc id="d">Bento grid: what Dev Hub is, its five parts, what you bring, the one command, what you get, and six numbers from the code.</desc>
+  <style>
+    .sans { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; }
+    .tile { fill: #F6F8FA; stroke: #D0D7DE; stroke-width: 1; }
+    .inset { fill: #FFFFFF; stroke: #D0D7DE; stroke-width: 1; }
+    .ink { fill: #1F2328; }
+    .muted { fill: #59636E; }
+    .label { font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; font-size: 12px; letter-spacing: 1.2px; fill: #59636E; }
+    .cursor { animation: blink 1.2s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+  </style>
+  <rect class="tile" x="0" y="0" width="548" height="190" rx="14"/>
+  <text class="label" x="28" y="38">WEB DESKTOP  ·  DOCKER  ·  FASTAPI + REACT</text>
+  <text class="sans ink" x="28" y="92" font-size="34" font-weight="700">Dev Hub</text>
+  <text class="sans muted" x="28" y="126" font-size="15">Every app of a demo lab on one desktop in your browser.</text>
+  <text class="sans muted" x="28" y="148" font-size="15">You sign in once, see an icon for each app, and open it in</text>
+  <text class="sans muted" x="28" y="170" font-size="15">a window you can move and resize.</text>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+    <rect x="452" y="26" width="70" height="48" rx="7" stroke="#3B82F6"/><rect x="462" y="35" width="11" height="11" rx="3" stroke="#14B8A6"/><rect x="481.5" y="35" width="11" height="11" rx="3" stroke="#8B5CF6"/><rect x="501" y="35" width="11" height="11" rx="3" stroke="#F59E0B"/><path d="M468 63h38" stroke="#22C55E" stroke-width="3"/><path d="M487 74v8M476 86h22" stroke="#59636E"/>
+  </g>
+  <rect class="tile" x="560" y="0" width="272" height="190" rx="14"/>
+  <text class="label" x="584" y="38">THE PARTS</text>
+  <rect x="584" y="57" width="26" height="14" rx="7" fill="#3B82F6"/>
+  <text class="sans ink" x="622" y="68" font-size="14" font-weight="600">Desktop</text>
+  <text class="sans muted" x="706" y="68" font-size="13">tiles, windows</text>
+  <rect x="584" y="83" width="26" height="14" rx="7" fill="#8B5CF6"/>
+  <text class="sans ink" x="622" y="94" font-size="14" font-weight="600">Sign-in</text>
+  <text class="sans muted" x="706" y="94" font-size="13">one for all apps</text>
+  <rect x="584" y="109" width="26" height="14" rx="7" fill="#14B8A6"/>
+  <text class="sans ink" x="622" y="120" font-size="14" font-weight="600">Agents</text>
+  <text class="sans muted" x="706" y="120" font-size="13">MCP, API keys</text>
+  <rect x="584" y="135" width="26" height="14" rx="7" fill="#F59E0B"/>
+  <text class="sans ink" x="622" y="146" font-size="14" font-weight="600">Secrets</text>
+  <text class="sans muted" x="706" y="146" font-size="13">three, in .env</text>
+  <rect x="584" y="161" width="26" height="14" rx="7" fill="#22C55E"/>
+  <text class="sans ink" x="622" y="172" font-size="14" font-weight="600">Data</text>
+  <text class="sans muted" x="706" y="172" font-size="13">PostgreSQL</text>
+  <rect class="tile" x="0" y="202" width="272" height="150" rx="14"/>
+  <text class="label" x="24" y="238">YOU BRING</text>
+  <g transform="translate(24 257) scale(0.83333)" fill="none" stroke="#14B8A6" stroke-width="2.1000" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></g>
+  <text class="sans ink" x="54" y="272" font-size="14" font-weight="600">Docker</text>
+  <text class="mono muted" x="250" y="272" font-size="12" text-anchor="end">with Compose</text>
+  <g transform="translate(24 287) scale(0.83333)" fill="none" stroke="#F59E0B" stroke-width="2.1000" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16.5 6.5l2.5 2.5M14 9l2 2"/></g>
+  <text class="sans ink" x="54" y="302" font-size="14" font-weight="600">Three secrets</text>
+  <text class="mono muted" x="250" y="302" font-size="12" text-anchor="end">in .env</text>
+  <g transform="translate(24 317) scale(0.83333)" fill="none" stroke="#3B82F6" stroke-width="2.1000" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g>
+  <text class="sans ink" x="54" y="332" font-size="14" font-weight="600">Your domain</text>
+  <text class="mono muted" x="250" y="332" font-size="12" text-anchor="end">for the tiles</text>
+  <rect class="tile" x="284" y="202" width="264" height="150" rx="14"/>
+  <text class="label" x="308" y="238">ONE COMMAND</text>
+  <rect class="inset" x="300" y="254" width="232" height="58" rx="8"/>
+  <text class="mono ink" x="314" y="278" font-size="14"><tspan class="muted">&gt;</tspan> docker compose up</text>
+  <text class="mono ink" x="330" y="300" font-size="14">-d --build</text>
+  <rect class="cursor" x="420" y="289" width="8" height="14" fill="#22C55E"/>
+  <text class="sans muted" x="308" y="336" font-size="12">Postgres  ·  FastAPI  ·  React and nginx</text>
+  <rect class="tile" x="560" y="202" width="272" height="150" rx="14"/>
+  <text class="label" x="584" y="238">YOU GET</text>
+  <g transform="translate(584 257) scale(0.83333)" fill="none" stroke="#3B82F6" stroke-width="2.1000" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></g>
+  <text class="sans ink" x="614" y="272" font-size="14" font-weight="600">Desktop</text>
+  <text class="mono muted" x="810" y="272" font-size="12" text-anchor="end">20 app tiles</text>
+  <g transform="translate(584 287) scale(0.83333)" fill="none" stroke="#14B8A6" stroke-width="2.1000" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15h6"/></g>
+  <text class="sans ink" x="614" y="302" font-size="14" font-weight="600">API pages</text>
+  <text class="mono muted" x="810" y="302" font-size="12" text-anchor="end">/api/docs</text>
+  <g transform="translate(584 317) scale(0.83333)" fill="none" stroke="#14B8A6" stroke-width="2.1000" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4.5M9 12.5v2M15 12.5v2M2 12.5v2M22 12.5v2"/><circle cx="12" cy="3.5" r="1"/></g>
+  <text class="sans ink" x="614" y="332" font-size="14" font-weight="600">Agent door</text>
+  <text class="mono muted" x="810" y="332" font-size="12" text-anchor="end">/api/mcp</text>
+  <circle cx="278" cy="277" r="12" fill="#FFFFFF" stroke="#D0D7DE"/>
+  <path d="M274 272l5 5-5 5" fill="none" stroke="#1F2328" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="554" cy="277" r="12" fill="#FFFFFF" stroke="#D0D7DE"/>
+  <path d="M550 272l5 5-5 5" fill="none" stroke="#1F2328" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="tile" x="0.000" y="364" width="128.667" height="106" rx="14"/>
+  <rect x="16.000" y="380" width="18" height="4" rx="2" fill="#3B82F6"/>
+  <text class="sans ink" x="16.000" y="414" font-size="22" font-weight="700">20</text>
+  <text class="sans muted" x="16.000" y="436" font-size="12">app tiles</text>
+  <text class="sans muted" x="16.000" y="452" font-size="12">added at first start</text>
+  <rect class="tile" x="140.667" y="364" width="128.667" height="106" rx="14"/>
+  <rect x="156.667" y="380" width="18" height="4" rx="2" fill="#3B82F6"/>
+  <text class="sans ink" x="156.667" y="414" font-size="22" font-weight="700">14</text>
+  <text class="sans muted" x="156.667" y="436" font-size="12">own icons</text>
+  <text class="sans muted" x="156.667" y="452" font-size="12">drawn as SVG</text>
+  <rect class="tile" x="281.333" y="364" width="128.667" height="106" rx="14"/>
+  <rect x="297.333" y="380" width="18" height="4" rx="2" fill="#14B8A6"/>
+  <text class="sans ink" x="297.333" y="414" font-size="22" font-weight="700">8</text>
+  <text class="sans muted" x="297.333" y="436" font-size="12">tools for agents</text>
+  <text class="sans muted" x="297.333" y="452" font-size="12">4 read, 4 admin</text>
+  <rect class="tile" x="422.000" y="364" width="128.667" height="106" rx="14"/>
+  <rect x="438.000" y="380" width="18" height="4" rx="2" fill="#F59E0B"/>
+  <text class="sans ink" x="438.000" y="414" font-size="22" font-weight="700">3</text>
+  <text class="sans muted" x="438.000" y="436" font-size="12">secrets</text>
+  <text class="sans muted" x="438.000" y="452" font-size="12">none has a default</text>
+  <rect class="tile" x="562.667" y="364" width="128.667" height="106" rx="14"/>
+  <rect x="578.667" y="380" width="18" height="4" rx="2" fill="#22C55E"/>
+  <text class="sans ink" x="578.667" y="414" font-size="22" font-weight="700">3</text>
+  <text class="sans muted" x="578.667" y="436" font-size="12">containers</text>
+  <text class="sans muted" x="578.667" y="452" font-size="12">web, api, database</text>
+  <rect class="tile" x="703.333" y="364" width="128.667" height="106" rx="14"/>
+  <rect x="719.333" y="380" width="18" height="4" rx="2" fill="#8B5CF6"/>
+  <text class="sans ink" x="719.333" y="414" font-size="22" font-weight="700">58</text>
+  <text class="sans muted" x="719.333" y="436" font-size="12">backend tests</text>
+  <text class="sans muted" x="719.333" y="452" font-size="12">run with pytest</text>
+</svg>
