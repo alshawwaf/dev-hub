@@ -6,8 +6,10 @@ RUN apt-get update && apt-get install -y \
     postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
+# requirements.txt is the lock file: one version and the checksums of every package. pip installs
+# exactly that and refuses a file that does not match. The list to edit is requirements.in.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 COPY . .
 

@@ -167,7 +167,7 @@ dev-hub
 
 ## Tests
 
-There are 58 backend tests. They cover the required settings, the shared sign-in, the sign-in on `/embed`, the seed and the upgrade of an older database. They use a temporary SQLite database, so they do not cover Docker, nginx, Traefik or PostgreSQL.
+There are 66 backend tests. They cover the required settings, the shared sign-in, the sign-in on `/embed`, the seed, the upgrade of an older database and the lock files of the packages. They use a temporary SQLite database, so they do not cover Docker, nginx, Traefik or PostgreSQL.
 
 ```bash
 cd backend

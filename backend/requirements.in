@@ -1,0 +1,17 @@
+# The packages the backend uses directly. Edit this file, not requirements.txt.
+# requirements.txt is made from it and fixes the exact version and checksum of every package,
+# also of the ones these packages bring along. How to remake it: docs/development.md,
+# "Change or update a package".
+fastapi
+uvicorn
+# The code is written for the 2.0 line. 2.1 also changes the default PostgreSQL driver.
+sqlalchemy>=2.0,<2.1
+psycopg2-binary
+python-dotenv
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt==3.1.7
+pydantic[email]
+httpx
+websockets

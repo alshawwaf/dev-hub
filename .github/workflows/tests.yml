@@ -1,0 +1,61 @@
+name: tests
+# Runs on every pull request, so a broken lock file or a failing test shows before the merge.
+# publish-image builds and pushes the images after the merge to main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install exactly what the lock file names
+        run: pip install --require-hashes -r requirements-dev.txt
+      - name: Run the tests
+        run: python -m pytest -q tests
+  frontend:
+    name: Web page build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install exactly what package-lock.json names
+        run: npm ci
+      - name: Type check and build
+        run: npm run build
+  images:
+    name: Image build (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: dev-hub-backend, context: ./backend }
+          - { image: dev-hub-frontend, context: ./frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.image }}
