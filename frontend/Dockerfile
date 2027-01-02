@@ -3,8 +3,9 @@ FROM node:20-alpine as build
 
 WORKDIR /app
 
+# npm ci installs exactly what package-lock.json names, and stops when it does not fit package.json.
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 COPY . .
 RUN npm run build
